@@ -5,17 +5,28 @@ const taskCount = document.getElementById('task-count');
 const filterBtns = document.querySelectorAll('.filter-btn');
 const toggleThemeBtn = document.getElementById('toggle-theme');
 
-let tasks = [];
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
 let currentFilter = 'all';
 
+// Save tasks to localStorage
+function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
 // Add task
-addTaskBtn.addEventListener('click', () => {
+function addTask() {
     const text = taskInput.value.trim();
     if (!text) return;
     const task = { id: Date.now(), text, completed: false };
     tasks.push(task);
     taskInput.value = '';
+    saveTasks();
     renderTasks();
+}
+
+addTaskBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addTask();
 });
 
 // Render tasks
@@ -42,12 +53,12 @@ function renderTasks() {
         const checkBtn = document.createElement('button');
         checkBtn.className = 'check-btn';
         checkBtn.textContent = '✓';
-        checkBtn.onclick = () => { task.completed = !task.completed; renderTasks(); };
+        checkBtn.onclick = () => { task.completed = !task.completed; saveTasks(); renderTasks(); };
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
         deleteBtn.textContent = '🗑️';
-        deleteBtn.onclick = () => { tasks = tasks.filter(t => t.id !== task.id); renderTasks(); };
+        deleteBtn.onclick = () => { tasks = tasks.filter(t => t.id !== task.id); saveTasks(); renderTasks(); };
 
         btns.appendChild(checkBtn);
         btns.appendChild(deleteBtn);
@@ -76,6 +87,7 @@ new Sortable(taskList, {
     onEnd: function(evt) {
         const item = tasks.splice(evt.oldIndex, 1)[0];
         tasks.splice(evt.newIndex, 0, item);
+        saveTasks();
         renderTasks();
     }
 });
